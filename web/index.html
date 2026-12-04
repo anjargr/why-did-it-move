@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why did it move? — Solana movers, explained from data</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1a1a1a; }
+  h1 { font-size: 1.6rem; } .meta { color: #666; font-size: .9rem; }
+  article { border: 1px solid #ddd; border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; }
+  .verdict { font-weight: 700; } .up { color: #0a7d2c; } .down { color: #c22; }
+  li { margin: .35rem 0; } footer { color: #666; font-size: .85rem; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<h1>Why did it move?</h1>
+<p class="meta">Sharp moves in Solana-ecosystem tokens, explained only from what the data shows. No invented catalysts. Every figure links to its source.</p>
+<p id="status" class="meta">Loading latest briefs…</p>
+<main id="briefs"></main>
+<footer>Data from <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a>. This page is a hackathon demo; it is not financial advice.</footer>
+<script>
+fetch('../data/briefs.json')
+  .then(r => r.json())
+  .then(briefs => {
+    document.getElementById('status').textContent =
+      briefs.length ? briefs.length + ' brief(s) — generated ' + briefs[0].generated_at
+                    : 'No movers cleared the threshold in the latest scan.';
+    const main = document.getElementById('briefs');
+    briefs.forEach(b => {
+      const m = b.move;
+      const cls = m.change_24h_pct >= 0 ? 'up' : 'down';
+      const el = document.createElement('article');
+      el.innerHTML =
+        '<h2 class="' + cls + '">' + b.symbol + ' ' + (m.change_24h_pct >= 0 ? '+' : '') + m.change_24h_pct + '% in 24h</h2>' +
+        '<p class="meta">' + b.name + ' — $' + m.price_usd + ' · market cap $' + Math.round(m.market_cap_usd).toLocaleString() +
+        ' · 24h volume $' + Math.round(m.volume_24h_usd).toLocaleString() + '</p>' +
+        '<p><span class="verdict">Verdict: ' + b.verdict + '.</span> ' + b.summary + '</p>' +
+        '<ul>' + b.evidence.map(e => '<li><b>' + e.label + '.</b> ' + e.text + ' <a href="' + e.source + '" target="_blank" rel="noopener">source</a></li>').join('') + '</ul>' +
+        '<p class="meta">' + b.caveats.join(' ') + '</p>';
+      main.appendChild(el);
+    });
+  })
+  .catch(() => { document.getElementById('status').textContent = 'Could not load briefs.json — run the agent first (python3 agent/run.py).'; });
+</script>
+</body>
+</html>
